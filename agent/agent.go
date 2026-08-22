@@ -228,9 +228,9 @@ func New(logger *logrus.Logger, version string) *Agent {
 	svcConf := &service.Config{
 		Executable:  exe,
 		Name:        winSvcName,
-		DisplayName: "TacticalRMM Agent Service",
+		DisplayName: "CyberOps365 RMM Agent Service",
 		Arguments:   []string{"-m", "svc"},
-		Description: "TacticalRMM Agent Service",
+		Description: "CyberOps365 RMM Agent Service",
 		Option: service.KeyValue{
 			"StartType":              "automatic",
 			"OnFailure":              "restart",
