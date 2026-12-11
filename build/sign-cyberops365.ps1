@@ -3,12 +3,13 @@
   GATE AT THE ACTION: refuses to sign (exit non-zero, NOTHING signed) unless the file is
   CyberOps365-branded AND its sha256 is an approved build output in the manifest. Never hand-type signtool.
 
-  Usage (inner exe and Inno outer both):
-    .\sign-cyberops365.ps1 -File <path> -Manifest <manifest.sha256> [-ExpectIconSha <hex>]
+  Normal use: double-click SIGN.cmd in this folder (no args). It defaults -File / -Manifest to the
+  files sitting next to this script, so there is nothing to type or locate.
+  Dry-run / override: .\sign-cyberops365.ps1 -File <path> -Manifest <manifest.sha256>
 #>
 param(
-  [Parameter(Mandatory=$true)][string]$File,
-  [Parameter(Mandatory=$true)][string]$Manifest,
+  [string]$File     = (Join-Path $PSScriptRoot "tacticalagent-v2.12.0-windows-amd64.exe"),
+  [string]$Manifest = (Join-Path $PSScriptRoot "manifest.sha256"),
   # VM122 Azure Trusted Signing (RTGPublicTrust) — ServerTech confirms these paths on the box
   [string]$Dlib     = "C:\TrustedSigning\Azure.CodeSigning.Dlib.dll",
   [string]$Metadata = "C:\TrustedSigning\metadata.json",
