@@ -1,4 +1,4 @@
 # Approved CyberOps365 branded build outputs — T-104277 (mspp-deployer)
 # Only a file whose sha256 is listed here may be signed by sign-cyberops365.ps1.
-# cyberops365-brand-2.12.0 @ build 2026-12-11
-a427f706df46617da7c4ae2812f5718c7de67330dd9c668125ec3e253907d6a6  tacticalagent-v2.12.0-windows-amd64.exe
+# cyberops365-brand-2.12.0, neon CO365 icon (sha256 477b8a11, Frank-locked 2026-09-11), build 2026-12-11
+cf7d1e9b379c0fad446784ee7ac339f31056e888fb60a1e7d35153ed88e10173  tacticalagent-v2.12.0-windows-amd64.exe

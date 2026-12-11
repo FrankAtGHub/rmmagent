@@ -19,6 +19,9 @@ import pefile
 COMPANY = "Re-Mark Technologies Group"
 BRAND = "CyberOps365"
 SIGNER = "Re-Mark Technologies Group"
+# The approved CO365 mark Frank locked 2026-09-11 (neon cyberops365-agent.ico sha256 477b8a11...),
+# as embedded in the gated branded build. Icon check is MANDATORY (Frank's PRIMARY criterion; arch2d2 Finding 1).
+APPROVED_ICON_SHA = "d582642a8d5bafa2757b3df1feb1af3ddc4f80f359a1aa7c12964f61e7b86aa0"
 
 
 def versioninfo(path):
@@ -74,12 +77,13 @@ def main():
         if BRAND.lower() not in vi.get(field, "").lower():
             fails.append(f"{field}={vi.get(field)!r} does not contain {BRAND!r}")
 
-    if a.expect_icon_sha:
-        got = embedded_icon_sha(a.file)
-        if got is None:
-            fails.append("no embedded icon found")
-        elif got.lower() != a.expect_icon_sha.lower():
-            fails.append(f"embedded icon sha {got} != approved {a.expect_icon_sha}")
+    # icon check is MANDATORY (not optional): the exe must embed the approved CO365 mark
+    expect_icon = a.expect_icon_sha or APPROVED_ICON_SHA
+    got_icon = embedded_icon_sha(a.file)
+    if got_icon is None:
+        fails.append("no embedded icon found (icon is mandatory)")
+    elif got_icon.lower() != expect_icon.lower():
+        fails.append(f"embedded icon sha {got_icon} != approved {expect_icon}")
 
     if a.manifest:
         h = hashlib.sha256(open(a.file, "rb").read()).hexdigest()
@@ -108,8 +112,7 @@ def main():
     print(f"  CompanyName     = {vi.get('CompanyName')}")
     print(f"  ProductName     = {vi.get('ProductName')}")
     print(f"  FileDescription = {vi.get('FileDescription')}")
-    if a.expect_icon_sha:
-        print(f"  icon-sha        = {embedded_icon_sha(a.file)} (matches approved)")
+    print(f"  icon-sha        = {got_icon} (matches approved CO365 mark)")
     sys.exit(0)
 
 

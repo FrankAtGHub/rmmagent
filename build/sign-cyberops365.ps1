@@ -9,7 +9,6 @@
 param(
   [Parameter(Mandatory=$true)][string]$File,
   [Parameter(Mandatory=$true)][string]$Manifest,
-  [string]$ExpectIconSha = "",
   # VM122 Azure Trusted Signing (RTGPublicTrust) — ServerTech confirms these paths on the box
   [string]$Dlib     = "C:\TrustedSigning\Azure.CodeSigning.Dlib.dll",
   [string]$Metadata = "C:\TrustedSigning\metadata.json",
@@ -36,10 +35,9 @@ $approved = Get-Content $Manifest | Where-Object { $_ -and -not $_.TrimStart().S
             ForEach-Object { (($_ -split '\s+') | Where-Object { $_ })[0].ToLower() }
 if ($approved -notcontains $sha) { $fails += "sha256 $sha not in manifest $Manifest" }
 
-# 3) optional embedded-icon check (Frank's PRIMARY criterion). Icon sha is produced by build/brand_gate.py --print-icon-sha
-if ($ExpectIconSha -ne "") {
-  Write-Host "NOTE: run build/brand_gate.py --expect-icon-sha on the pre-sign exe for the icon check (cross-platform PE icon parse)."
-}
+# 3) icon identity: guaranteed here by the manifest sha-pin (only the exact gated build can be signed),
+#    so no separate icon check at sign. The mandatory icon check lives in build/brand_gate.py for PLACEMENT,
+#    where the signed sha differs (RFC3161 timestamp) and byte-pinning is impossible.
 
 if ($fails.Count -gt 0) {
   Write-Host "SIGN GATE: REFUSED - nothing signed  $File"
