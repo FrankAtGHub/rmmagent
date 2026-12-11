@@ -1,14 +1,25 @@
 @echo off
+REM ================================================================
+REM  RTG / CyberOps365 agent signing  (T-104277)
+REM  Place on VM122 as rtgsign.cmd (or put this folder on PATH) so
+REM  Frank can just type:  rtgsign
+REM  Self-elevates (architect #448198) - accept the UAC prompt.
+REM ================================================================
+
+REM --- self-elevate: if not admin, relaunch this .cmd elevated ---
+net session >nul 2>&1
+if %errorlevel% neq 0 (
+  echo Administrator is required for signing - elevating ^(accept the UAC prompt^)...
+  powershell -NoProfile -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+  exit /b
+)
+
 setlocal EnableExtensions
 cd /d "%~dp0"
 echo ==================================================================
-echo   RTG / CyberOps365 agent signing   (T-104277)
+echo   RTG / CyberOps365 agent signing   (T-104277)   [Administrator]
 echo   Folder: %~dp0
 echo ==================================================================
-echo.
-echo   This signs the CyberOps365 agent in this folder. Signing does NOT
-echo   need an elevated / admin prompt - it runs as you, using your Azure
-echo   Trusted Signing login.
 echo.
 
 REM --- Azure Trusted Signing login check (signing needs an Azure credential) ---
@@ -17,8 +28,8 @@ if %errorlevel%==0 (
   az account show >nul 2>&1
   if errorlevel 1 (
     echo   [!] You are NOT signed in to Azure Trusted Signing.
-    echo       Run this once:   az login
-    echo       then double-click SIGN.cmd again.
+    echo       Run once:   az login
+    echo       then run rtgsign again.
     echo.
     pause
     exit /b 1
@@ -26,7 +37,7 @@ if %errorlevel%==0 (
     echo   [ok] Azure login present.
   )
 ) else (
-  echo   [i] 'az' CLI not detected here. If signing fails with an auth error,
+  echo   [i] 'az' CLI not detected. If signing fails with an auth error,
   echo       sign in to Azure Trusted Signing first, then re-run.
 )
 echo.
